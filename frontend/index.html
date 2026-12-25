@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portfolio-Copilot — Command Center</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --green: #22c55e;
+            --red: #ef4444;
+            --amber: #f59e0b;
+            --blue: #3b82f6;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            padding-bottom: 72px;
+        }
+
+        header {
+            padding: 16px;
+            background: #0b1120;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.15rem;
+        }
+
+        .badge {
+            font-size: 0.72rem;
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: var(--blue);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .badge.green {
+            background: var(--green);
+            color: #052e16;
+        }
+
+        .badge.red {
+            background: var(--red);
+        }
+
+        .badge.amber {
+            background: var(--amber);
+            color: #451a03;
+        }
+
+        main {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .label {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .val {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #0b1120;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+        }
+
+        nav button {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 0.78rem;
+            padding: 6px 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        nav button.active {
+            color: var(--blue);
+        }
+
+        .tab {
+            display: none;
+        }
+
+        .tab.active {
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 8px 6px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .btn {
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        input[type="file"] {
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        pre {
+            background: #0b1120;
+            padding: 12px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-size: 0.8rem;
+            border: 1px solid var(--border);
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>Portfolio-Copilot</h1>
+        <span id="modeBadge" class="badge">PAPER / MONTH-1</span>
+    </header>
+
+    <main>
+        <!-- 1. HOME -->
+        <section id="tab-home" class="tab active">
+            <div class="grid">
+                <div class="card">
+                    <div class="label">Portfolio Value</div>
+                    <div class="val" id="hVal">—</div>
+                </div>
+                <div class="card">
+                    <div class="label">Available Cash</div>
+                    <div class="val" id="hCash">—</div>
+                </div>
+                <div class="card">
+                    <div class="label">Market Regime</div>
+                    <div class="val" id="hRegime">—</div>
+                </div>
+                <div class="card">
+                    <div class="label">Portfolio Risk</div>
+                    <div class="val" id="hRisk">—</div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="label">Today's Decision</div>
+                <div id="hDecision" style="font-size:1.05rem;font-weight:600;margin-top:4px;">Loading...</div>
+            </div>
+            <div class="card">
+                <div class="label">What to Avoid</div>
+                <ul id="hAvoid" class="muted" style="margin:6px 0 0;padding-left:18px;"></ul>
+            </div>
+        </section>
+
+        <!-- 2. PORTFOLIO -->
+        <section id="tab-portfolio" class="tab">
+            <div class="card">
+                <div class="label">Personal Open Holdings</div>
+                <div id="holdingsBody" class="muted">Loading...</div>
+            </div>
+        </section>
+
+        <!-- 3. OPPORTUNITIES -->
+        <section id="tab-opportunities" class="tab">
+            <div class="card">
+                <div class="label">Active Decision Locks</div>
+                <div id="locksBody" class="muted">Loading...</div>
+            </div>
+        </section>
+
+        <!-- 4. STATELESS 3RD-PARTY AUDIT -->
+        <section id="tab-audit" class="tab">
+            <div class="card">
+                <div class="label">Independent 3rd-Party Portfolio Audit (Stateless CSV)</div>
+                <p class="muted" style="margin-top:4px;">Uploads are processed in-memory only and never modify your
+                    personal DB.</p>
+                <input type="file" id="csvFile" accept=".csv" />
+                <br />
+                <button class="btn" onclick="runAudit()">Run Audit Report</button>
+            </div>
+            <div class="card" id="auditOutputCard" style="display:none;">
+                <div class="label">Audit Report Output</div>
+                <pre id="auditOutput"></pre>
+            </div>
+        </section>
+
+        <!-- 5. SETTINGS -->
+        <section id="tab-settings" class="tab">
+            <div class="card">
+                <div class="label">Locked Month-1 Configuration</div>
+                <div id="settingsBody" class="muted">Loading...</div>
+            </div>
+        </section>
+    </main>
+
+    <nav>
+        <button class="active" onclick="showTab('home', this)">Home</button>
+        <button onclick="showTab('portfolio', this)">Portfolio</button>
+        <button onclick="showTab('opportunities', this)">Locks</button>
+        <button onclick="showTab('audit', this)">Audit</button>
+        <button onclick="showTab('settings', this)">Settings</button>
+    </nav>
+
+    <script>
+        function showTab(name, btn) {
+            document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + name).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        async function loadAll() {
+            const home = await fetch('/api/v1/dashboard/home').then(r => r.json());
+            document.getElementById('hVal').textContent = '₹' + home.portfolio_value.toLocaleString('en-IN');
+            document.getElementById('hCash').textContent = '₹' + home.available_cash.toLocaleString('en-IN');
+            document.getElementById('hRegime').textContent = home.market_regime;
+            document.getElementById('hRisk').textContent = home.defensive_mode ? 'DEFENSIVE' : 'Within Limits';
+            document.getElementById('hRisk').style.color = home.defensive_mode ? 'var(--red)' : 'var(--green)';
+            document.getElementById('hDecision').textContent = home.today_decision;
+            const avoidUl = document.getElementById('hAvoid');
+            avoidUl.innerHTML = home.what_to_avoid.length
+                ? home.what_to_avoid.map(x => `<li>${x}</li>`).join('')
+                : '<li>No active risk blocks.</li>';
+
+            const hData = await fetch('/api/v1/portfolio/holdings').then(r => r.json());
+            const hb = document.getElementById('holdingsBody');
+            hb.innerHTML = hData.holdings.length
+                ? `<table><tr><th>Symbol</th><th>Qty</th><th>Avg</th><th>Class</th></tr>` +
+                hData.holdings.map(h => `<tr><td>${h.symbol}</td><td>${h.qty}</td><td>₹${h.avg_price}</td><td>${h.asset_class}</td></tr>`).join('') +
+                `</table>`
+                : 'No open holdings yet.';
+
+            const lData = await fetch('/api/v1/actions/locks?status=ACTIVE').then(r => r.json());
+            const lb = document.getElementById('locksBody');
+            lb.innerHTML = lData.locks.length
+                ? `<table><tr><th>Action</th><th>Entry</th><th>Max Qty</th><th>SL</th></tr>` +
+                lData.locks.map(l => `<tr><td>${l.action}</td><td>₹${l.entry_low}–₹${l.entry_high}</td><td>${l.max_qty}</td><td>₹${l.hard_sl}</td></tr>`).join('') +
+                `</table>`
+                : 'No active Decision Locks. Wait for next EOD sync.';
+
+            const s = await fetch('/api/v1/settings').then(r => r.json());
+            document.getElementById('settingsBody').innerHTML =
+                `<table>` + Object.entries(s).map(([k, v]) => `<tr><td>${k}</td><td><strong>${v}</strong></td></tr>`).join('') + `</table>`;
+        }
+
+        async function runAudit() {
+            const file = document.getElementById('csvFile').files[0];
+            if (!file) return alert('Select a holdings CSV file first.');
+            const fd = new FormData();
+            fd.append('file', file);
+            const res = await fetch('/api/v1/audit/upload-csv', { method: 'POST', body: fd });
+            const data = await res.json();
+            document.getElementById('auditOutputCard').style.display = 'block';
+            document.getElementById('auditOutput').textContent = JSON.stringify(data, null, 2);
+        }
+
+        loadAll().catch(console.error);
+    </script>
+</body>
+
+</html>
