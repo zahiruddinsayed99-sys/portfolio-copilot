@@ -115,3 +115,33 @@ def test_upload_csv_endpoint_has_zero_db_side_effects(tmp_path: Path, monkeypatc
     assert after_pos == before_pos == 1
     assert after_hwm == before_hwm == 0
     assert after_locks == before_locks == 1
+
+
+def test_upload_malformed_csv_returns_400_cleanly(tmp_path: Path, monkeypatch) -> None:
+    db_file = tmp_path / "malformed_audit.db"
+    db_url = f"sqlite:///{db_file.as_posix()}"
+    monkeypatch.setenv("DATABASE_URL", db_url)
+
+    app = create_app()
+    client = TestClient(app)
+
+    # Missing required avg_price column
+    bad_cols = client.post(
+        "/api/v1/audit/upload-csv",
+        files={"file": ("bad.csv", b"symbol,qty\nTCS,10\n", "text/csv")},
+    )
+    assert bad_cols.status_code == 400
+
+    # Non-numeric qty
+    bad_num = client.post(
+        "/api/v1/audit/upload-csv",
+        files={"file": ("bad_num.csv", b"symbol,qty,avg_price\nTCS,abc,3500\n", "text/csv")},
+    )
+    assert bad_num.status_code == 400
+
+    # Empty file
+    empty = client.post(
+        "/api/v1/audit/upload-csv",
+        files={"file": ("empty.csv", b"", "text/csv")},
+    )
+    assert empty.status_code == 400
