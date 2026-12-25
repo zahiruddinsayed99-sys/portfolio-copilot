@@ -4,10 +4,10 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from backend.app.api.audit import router as audit_router
+from backend.app.api.dashboard import router as dashboard_router
 from backend.app.config import get_settings
 from backend.app.db.seed_instruments import seed_instruments
 from backend.app.db.session import get_session_factory, init_db
-
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
@@ -28,6 +28,7 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
     app.include_router(audit_router)
+    app.include_router(dashboard_router)
 
     @app.get("/health")
     def health() -> dict[str, object]:
