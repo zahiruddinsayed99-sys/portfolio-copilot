@@ -8,6 +8,7 @@
     <style>
         :root {
             --bg: #0f172a;
+            --surface: #0b1120;
             --card: #1e293b;
             --text: #f8fafc;
             --muted: #94a3b8;
@@ -16,6 +17,19 @@
             --amber: #f59e0b;
             --blue: #3b82f6;
             --border: #334155;
+        }
+
+        [data-theme="light"] {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #475569;
+            --green: #16a34a;
+            --red: #dc2626;
+            --amber: #d97706;
+            --blue: #2563eb;
+            --border: #cbd5e1;
         }
 
         * {
@@ -32,7 +46,7 @@
 
         header {
             padding: 16px;
-            background: #0b1120;
+            background: var(--surface);
             border-bottom: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
@@ -42,6 +56,23 @@
         header h1 {
             margin: 0;
             font-size: 1.15rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-toggle {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
         }
 
         .badge {
@@ -104,7 +135,7 @@
             bottom: 0;
             left: 0;
             right: 0;
-            background: #0b1120;
+            background: var(--surface);
             border-top: 1px solid var(--border);
             display: flex;
             justify-content: space-around;
@@ -167,7 +198,7 @@
         }
 
         pre {
-            background: #0b1120;
+            background: var(--surface);
             padding: 12px;
             border-radius: 8px;
             overflow-x: auto;
@@ -197,7 +228,7 @@
         .field input[type="number"],
         .field select {
             width: 100%;
-            background: #0b1120;
+            background: var(--surface);
             color: var(--text);
             border: 1px solid var(--border);
             border-radius: 8px;
@@ -223,7 +254,7 @@
         .sim-result {
             margin-top: 12px;
             padding: 12px;
-            background: #0b1120;
+            background: var(--surface);
             border: 1px solid var(--border);
             border-radius: 8px;
             font-size: 0.86rem;
@@ -239,7 +270,10 @@
 <body>
     <header>
         <h1>Portfolio-Copilot</h1>
-        <span id="modeBadge" class="badge">PAPER / MONTH-1</span>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Toggle Day/Night theme">☀️ Day</button>
+            <span id="modeBadge" class="badge">PAPER / MONTH-1</span>
+        </div>
     </header>
 
     <main>
@@ -612,6 +646,27 @@
             `;
         }
 
+        function applyTheme(theme) {
+            const isLight = theme === 'light';
+            if (isLight) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+            }
+            const btn = document.getElementById('themeToggle');
+            if (btn) {
+                btn.textContent = isLight ? '🌙 Night' : '☀️ Day';
+            }
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+            const next = current === 'light' ? 'dark' : 'light';
+            localStorage.setItem('pc_theme', next);
+            applyTheme(next);
+        }
+
+        applyTheme(localStorage.getItem('pc_theme') || 'dark');
         loadAll().catch(console.error);
     </script>
 </body>
