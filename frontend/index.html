@@ -179,6 +179,60 @@
             color: var(--muted);
             font-size: 0.85rem;
         }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 0.76rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .field input[type="number"],
+        .field select {
+            width: 100%;
+            background: #0b1120;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 0.85rem;
+        }
+
+        .checks {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 18px;
+            margin-bottom: 12px;
+            font-size: 0.84rem;
+        }
+
+        .checks label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .sim-result {
+            margin-top: 12px;
+            padding: 12px;
+            background: #0b1120;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.86rem;
+            display: none;
+        }
+
+        .sim-result p {
+            margin: 6px 0 0;
+        }
     </style>
 </head>
 
@@ -258,6 +312,134 @@
                 <div id="settingsBody" class="muted">Loading...</div>
             </div>
         </section>
+
+        <!-- 6. SIMULATOR -->
+        <section id="tab-simulator" class="tab">
+            <!-- Pre-Trade Setup Validator -->
+            <div class="card">
+                <div class="label">1. Pre-Trade Setup Validator</div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="simStrategy">Strategy</label>
+                        <select id="simStrategy">
+                            <option value="OPTIONS_INTRADAY">OPTIONS_INTRADAY</option>
+                            <option value="OPTIONS_SCALPING">OPTIONS_SCALPING</option>
+                            <option value="EQUITY_POSITIONAL">EQUITY_POSITIONAL</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="simDirection">Direction</label>
+                        <select id="simDirection">
+                            <option value="CE">CE</option>
+                            <option value="PE">PE</option>
+                            <option value="BUY">BUY</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="simEntry">Entry Price</label>
+                        <input id="simEntry" type="number" step="0.05" placeholder="e.g. 100" />
+                    </div>
+                    <div class="field">
+                        <label for="simSl">Stop-Loss</label>
+                        <input id="simSl" type="number" step="0.05" placeholder="e.g. 90" />
+                    </div>
+                    <div class="field">
+                        <label for="simSwing">Swing Level</label>
+                        <input id="simSwing" type="number" step="0.05" placeholder="e.g. 91" />
+                    </div>
+                    <div class="field">
+                        <label for="simTarget">Target Price</label>
+                        <input id="simTarget" type="number" step="0.05" placeholder="e.g. 120" />
+                    </div>
+                    <div class="field">
+                        <label for="simCapital">Capital (₹)</label>
+                        <input id="simCapital" type="number" step="100" value="15000" />
+                    </div>
+                    <div class="field">
+                        <label for="simRiskPct">Risk / Trade (%)</label>
+                        <input id="simRiskPct" type="number" step="0.1" value="0.5" />
+                    </div>
+                    <div class="field">
+                        <label for="simTradesToday">Trades Taken Today</label>
+                        <input id="simTradesToday" type="number" step="1" min="0" value="0" />
+                    </div>
+                    <div class="field">
+                        <label for="simMaxTrades">Max Trades / Day</label>
+                        <input id="simMaxTrades" type="number" step="1" min="1" value="2" />
+                    </div>
+                </div>
+                <div class="checks">
+                    <label><input id="simHtfAligned" type="checkbox" checked /> HTF EMA Aligned</label>
+                    <label><input id="simVwapOk" type="checkbox" checked /> VWAP OK</label>
+                    <label><input id="simCandleClosed" type="checkbox" /> Confirmation Candle Closed</label>
+                    <label><input id="simExtended" type="checkbox" /> Extended / Late Entry</label>
+                    <label><input id="simDailyLossHit" type="checkbox" /> Daily Loss Limit Hit</label>
+                </div>
+                <button class="btn" onclick="runPreTradeValidate()">Validate Setup</button>
+                <div id="simValidateResult" class="sim-result"></div>
+            </div>
+
+            <!-- Active Trade Advisor -->
+            <div class="card">
+                <div class="label">2. Active Trade Advisor</div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="actEntry">Entry Price</label>
+                        <input id="actEntry" type="number" step="0.05" placeholder="e.g. 100" />
+                    </div>
+                    <div class="field">
+                        <label for="actSl">Initial SL</label>
+                        <input id="actSl" type="number" step="0.05" placeholder="e.g. 90" />
+                    </div>
+                    <div class="field">
+                        <label for="actCurrent">Current Price</label>
+                        <input id="actCurrent" type="number" step="0.05" placeholder="e.g. 112" />
+                    </div>
+                    <div class="field">
+                        <label for="actTarget">Target Price (Optional)</label>
+                        <input id="actTarget" type="number" step="0.05" placeholder="e.g. 125" />
+                    </div>
+                </div>
+                <div class="checks">
+                    <label><input id="actNearClose" type="checkbox" /> Near Session Close</label>
+                    <label><input id="actStructureBroken" type="checkbox" /> Structure Broken</label>
+                </div>
+                <button class="btn" onclick="runActiveTrade()">Check Active Trade</button>
+                <div id="simActiveResult" class="sim-result"></div>
+            </div>
+
+            <!-- Post-Trade Recap -->
+            <div class="card">
+                <div class="label">3. Post-Trade Recap</div>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="recEntry">Entry Price</label>
+                        <input id="recEntry" type="number" step="0.05" placeholder="e.g. 100" />
+                    </div>
+                    <div class="field">
+                        <label for="recSl">Initial SL</label>
+                        <input id="recSl" type="number" step="0.05" placeholder="e.g. 90" />
+                    </div>
+                    <div class="field">
+                        <label for="recExit">Exit Price</label>
+                        <input id="recExit" type="number" step="0.05" placeholder="e.g. 120" />
+                    </div>
+                    <div class="field">
+                        <label for="recQty">Qty</label>
+                        <input id="recQty" type="number" step="1" min="1" value="1" />
+                    </div>
+                    <div class="field">
+                        <label for="recCharges">Charges (₹)</label>
+                        <input id="recCharges" type="number" step="0.5" min="0" value="0" />
+                    </div>
+                </div>
+                <div class="checks">
+                    <label><input id="recFollowedPlan" type="checkbox" checked /> Followed Plan</label>
+                </div>
+                <button class="btn" onclick="runTradeRecap()">Build Trade Recap</button>
+                <div id="simRecapResult" class="sim-result"></div>
+            </div>
+        </section>
     </main>
 
     <nav>
@@ -265,6 +447,7 @@
         <button onclick="showTab('portfolio', this)">Portfolio</button>
         <button onclick="showTab('opportunities', this)">Locks</button>
         <button onclick="showTab('audit', this)">Audit</button>
+        <button onclick="showTab('simulator', this)">Simulator</button>
         <button onclick="showTab('settings', this)">Settings</button>
     </nav>
 
@@ -319,6 +502,114 @@
             const data = await res.json();
             document.getElementById('auditOutputCard').style.display = 'block';
             document.getElementById('auditOutput').textContent = JSON.stringify(data, null, 2);
+        }
+
+        function numOrNull(id) {
+            const raw = document.getElementById(id).value;
+            return raw === '' ? null : Number(raw);
+        }
+
+        function verdictBadgeClass(verdict) {
+            if (verdict === 'TRADE VALIDATED' || verdict === 'FOLLOWED') return 'green';
+            if (verdict === 'WAIT' || verdict === 'REVISE ENTRY' || verdict === 'REVISE STOP-LOSS' || verdict === 'TRAIL_SL' || verdict === 'PARTIAL_BOOK_AND_TRAIL' || verdict === 'HOLD') return 'amber';
+            return 'red';
+        }
+
+        async function runPreTradeValidate() {
+            const payload = {
+                strategy: document.getElementById('simStrategy').value,
+                direction: document.getElementById('simDirection').value,
+                htf_ema_aligned: document.getElementById('simHtfAligned').checked,
+                vwap_ok: document.getElementById('simVwapOk').checked,
+                confirmation_candle_closed: document.getElementById('simCandleClosed').checked,
+                is_extended: document.getElementById('simExtended').checked,
+                entry_price: numOrNull('simEntry'),
+                stop_loss: numOrNull('simSl'),
+                swing_level: numOrNull('simSwing'),
+                target_price: numOrNull('simTarget'),
+                capital: Number(document.getElementById('simCapital').value || 15000),
+                risk_per_trade_pct: Number(document.getElementById('simRiskPct').value || 0.5),
+                daily_loss_hit: document.getElementById('simDailyLossHit').checked,
+                trades_taken_today: Number(document.getElementById('simTradesToday').value || 0),
+                max_trades_per_day: Number(document.getElementById('simMaxTrades').value || 2),
+            };
+            const res = await fetch('/api/v1/simulator/validate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            const box = document.getElementById('simValidateResult');
+            box.style.display = 'block';
+            box.innerHTML = `
+                <div><span class="badge ${verdictBadgeClass(data.verdict)}">${data.verdict}</span>
+                <span class="muted" style="margin-left:8px;">Qty: <strong>${data.suggested_qty}</strong> | Max Risk: <strong>₹${data.max_risk_inr}</strong> | SL%: <strong>${data.sl_pct_of_entry}%</strong> | RR: <strong>1:${data.rr_ratio}</strong></span></div>
+                <p><strong>Kya ho raha hai:</strong> ${data.kya_ho_raha_hai}</p>
+                <p><strong>Abhi kya karein:</strong> ${data.abhi_kya_karein}</p>
+                <p><strong>Next trigger:</strong> ${data.next_trigger}</p>
+                <p><strong>Invalidation:</strong> ${data.invalidation}</p>
+            `;
+        }
+
+        async function runActiveTrade() {
+            const entry = numOrNull('actEntry');
+            const sl = numOrNull('actSl');
+            const current = numOrNull('actCurrent');
+            if (entry === null || sl === null || current === null) {
+                return alert('Enter Entry, Initial SL, and Current Price.');
+            }
+            const payload = {
+                entry_price: entry,
+                initial_sl: sl,
+                current_price: current,
+                target_price: numOrNull('actTarget'),
+                near_session_close: document.getElementById('actNearClose').checked,
+                structure_broken: document.getElementById('actStructureBroken').checked,
+            };
+            const res = await fetch('/api/v1/simulator/active-trade', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            const box = document.getElementById('simActiveResult');
+            box.style.display = 'block';
+            box.innerHTML = `
+                <div><span class="badge ${verdictBadgeClass(data.status)}">${data.status}</span>
+                <span class="muted" style="margin-left:8px;">Current R: <strong>${data.current_r}R</strong> | Trail SL: <strong>₹${data.suggested_trailing_sl}</strong> | Next: <strong>${data.next_milestone}</strong></span></div>
+                <p><strong>Abhi kya karein:</strong> ${data.abhi_kya_karein}</p>
+                <p><strong>Exit kab lein:</strong> ${data.exit_kab_lein}</p>
+            `;
+        }
+
+        async function runTradeRecap() {
+            const entry = numOrNull('recEntry');
+            const sl = numOrNull('recSl');
+            const exit = numOrNull('recExit');
+            if (entry === null || sl === null || exit === null) {
+                return alert('Enter Entry, Initial SL, and Exit Price.');
+            }
+            const payload = {
+                entry_price: entry,
+                initial_sl: sl,
+                exit_price: exit,
+                qty: Number(document.getElementById('recQty').value || 1),
+                followed_plan: document.getElementById('recFollowedPlan').checked,
+                charges_inr: Number(document.getElementById('recCharges').value || 0),
+            };
+            const res = await fetch('/api/v1/simulator/recap', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            const data = await res.json();
+            const box = document.getElementById('simRecapResult');
+            box.style.display = 'block';
+            box.innerHTML = `
+                <div><span class="badge ${verdictBadgeClass(data.rule_status)}">${data.rule_status}</span>
+                <span class="muted" style="margin-left:8px;">Actual R: <strong>${data.actual_r}R</strong> | P&amp;L/unit: <strong>₹${data.realized_pnl_per_unit}</strong> | Net P&amp;L: <strong>₹${data.realized_pnl_total}</strong></span></div>
+                <p><strong>Coaching Note:</strong> ${data.coaching_note}</p>
+            `;
         }
 
         loadAll().catch(console.error);

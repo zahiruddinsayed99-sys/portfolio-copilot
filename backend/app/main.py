@@ -6,6 +6,7 @@ from fastapi.responses import FileResponse
 
 from backend.app.api.audit import router as audit_router
 from backend.app.api.dashboard import router as dashboard_router
+from backend.app.api.simulator import router as simulator_router
 from backend.app.config import REPO_ROOT, get_settings
 from backend.app.db.seed_instruments import seed_instruments
 from backend.app.db.session import get_session_factory, init_db
@@ -30,6 +31,7 @@ def create_app() -> FastAPI:
     )
     app.include_router(audit_router)
     app.include_router(dashboard_router)
+    app.include_router(simulator_router)
 
     @app.get("/", include_in_schema=False)
     def serve_frontend() -> FileResponse:
