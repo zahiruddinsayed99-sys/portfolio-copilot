@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from backend.app.config import get_settings
-from backend.app.db.models import DecisionLock, Instrument, PortfolioHWM, Position
+from backend.app.db.models import DecisionLock, Instrument, PortfolioHWM, Position, SyncRun
 from backend.app.db.session import get_db
 
 router = APIRouter(prefix="/api/v1", tags=["dashboard"])
@@ -17,6 +17,12 @@ def get_home_dashboard(db: Session = Depends(get_db)):
     hwm = db.query(PortfolioHWM).order_by(PortfolioHWM.id.desc()).first()
     positions = db.query(Position).filter(Position.status == "OPEN").all()
     active_locks = db.query(DecisionLock).filter(DecisionLock.status == "ACTIVE").all()
+    latest_run = (
+        db.query(SyncRun)
+        .filter(SyncRun.job_name == "eod_sync", SyncRun.status == "SUCCESS")
+        .order_by(SyncRun.run_date.desc(), SyncRun.id.desc())
+        .first()
+    )
 
     invested = sum(p.qty * p.avg_price for p in positions)
     portfolio_value = hwm.current_value if hwm else settings.total_capital
@@ -33,6 +39,7 @@ def get_home_dashboard(db: Session = Depends(get_db)):
         "drawdown_pct": round(hwm.drawdown_pct, 2) if hwm else 0.0,
         "active_positions": len(positions),
         "active_decision_locks": len(active_locks),
+        "last_eod_sync": latest_run.run_date.isoformat() if latest_run else None,
         "today_decision": (
             "No action required today."
             if not active_locks

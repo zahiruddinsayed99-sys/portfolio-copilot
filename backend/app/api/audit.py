@@ -11,7 +11,11 @@ from backend.app.modules.portfolio_audit import (
 router = APIRouter(prefix="/api/v1/audit", tags=["portfolio-audit"])
 
 
-@router.post("/upload-csv", response_model=PortfolioAuditReport)
+@router.post(
+    "/upload-csv",
+    response_model=PortfolioAuditReport,
+    response_model_exclude_none=True,
+)
 async def upload_csv_for_audit(
     file: UploadFile = File(...),
     cash_balance: float = Query(default=0.0, ge=0.0),

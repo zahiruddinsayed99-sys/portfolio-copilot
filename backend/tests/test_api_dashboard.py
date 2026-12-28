@@ -5,7 +5,7 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
-from backend.app.db.models import DecisionLock, Instrument, PortfolioHWM, Position
+from backend.app.db.models import DecisionLock, Instrument, PortfolioHWM, Position, SyncRun
 from backend.app.db.seed_instruments import seed_instruments
 from backend.app.db.session import get_session_factory, init_db
 from backend.app.main import create_app
@@ -74,6 +74,7 @@ def test_dashboard_api_endpoints(tmp_path: Path, monkeypatch) -> None:
     assert home["defensive_mode"] is True
     assert home["active_positions"] == 1
     assert home["active_decision_locks"] == 1
+    assert home["last_eod_sync"] is None
     assert len(home["what_to_avoid"]) == 1
 
     holdings_resp = client.get("/api/v1/portfolio/holdings")
@@ -97,6 +98,49 @@ def test_dashboard_api_endpoints(tmp_path: Path, monkeypatch) -> None:
     assert cfg["max_risk_per_trade_pct"] == 1.25
     assert cfg["drift_band_pct"] == 5.0
     assert cfg["api_port"] == 8010
+
+
+def test_dashboard_home_last_eod_sync(tmp_path: Path, monkeypatch) -> None:
+    db_file = tmp_path / "dashboard_sync_test.db"
+    db_url = f"sqlite:///{db_file.as_posix()}"
+    monkeypatch.setenv("DATABASE_URL", db_url)
+
+    engine = init_db(db_url)
+    SessionLocal = get_session_factory(engine)
+    with SessionLocal() as session:
+        session.add_all(
+            [
+                SyncRun(
+                    run_date=date(2026, 12, 20),
+                    job_name="eod_sync",
+                    status="SUCCESS",
+                ),
+                SyncRun(
+                    run_date=date(2026, 12, 24),
+                    job_name="eod_sync",
+                    status="SUCCESS",
+                ),
+                SyncRun(
+                    run_date=date(2026, 12, 25),
+                    job_name="eod_sync",
+                    status="FAILED",
+                ),
+                SyncRun(
+                    run_date=date(2026, 12, 26),
+                    job_name="other_job",
+                    status="SUCCESS",
+                ),
+            ]
+        )
+        session.commit()
+    engine.dispose()
+
+    app = create_app()
+    client = TestClient(app)
+
+    home_resp = client.get("/api/v1/dashboard/home")
+    assert home_resp.status_code == 200
+    assert home_resp.json()["last_eod_sync"] == "2026-12-24"
 
 
 def test_reporting_daily_digest_and_weekly_markdown() -> None:

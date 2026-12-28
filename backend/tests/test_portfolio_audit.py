@@ -145,3 +145,57 @@ def test_upload_malformed_csv_returns_400_cleanly(tmp_path: Path, monkeypatch) -
         files={"file": ("empty.csv", b"", "text/csv")},
     )
     assert empty.status_code == 400
+
+
+def test_near_sl_warning_for_close_stop_or_drawdown(tmp_path: Path, monkeypatch) -> None:
+    db_file = tmp_path / "near_sl_audit.db"
+    db_url = f"sqlite:///{db_file.as_posix()}"
+    monkeypatch.setenv("DATABASE_URL", db_url)
+
+    csv_text = "\n".join(
+        [
+            "symbol,qty,avg_price,market_price,sector,sl",
+            # BERGEPAINT down -19.12% from avg_cost, SL still below market_price
+            "BERGEPAINT,10,500,404.40,PAINTS,380",
+            # TATASTEEL down -17.31% from avg_cost, SL still below market_price
+            "TATASTEEL,20,160,132.30,METALS,120",
+            # INFY within 5% of SL (1450 * 1.03 = 1493.50) even though pnl > -15%
+            "INFY,5,1550,1493.50,IT,1450",
+            # TCS healthy
+            "TCS,2,3800,4000,IT,3500",
+            # NIFTYBEES ETF to keep single-stock weights under 30%
+            "NIFTYBEES,150,240,250,BROAD_MARKET,",
+        ]
+    )
+    report = run_stateless_portfolio_audit(csv_text)
+
+    berge = next(h for h in report.holdings if h.symbol == "BERGEPAINT")
+    assert berge.risk_flag == "NEAR_SL"
+    assert berge.recommended_action == "HOLD"
+
+    tata = next(h for h in report.holdings if h.symbol == "TATASTEEL")
+    assert tata.risk_flag == "NEAR_SL"
+    assert tata.recommended_action == "HOLD"
+
+    infy = next(h for h in report.holdings if h.symbol == "INFY")
+    assert infy.risk_flag == "NEAR_SL"
+    assert infy.recommended_action == "HOLD"
+
+    tcs = next(h for h in report.holdings if h.symbol == "TCS")
+    assert tcs.risk_flag == "NONE"
+    assert tcs.recommended_action == "HOLD"
+
+    # overall_risk_status remains CAUTION (not HIGH_RISK) since no SL is breached
+    assert report.executive_summary.overall_risk_status == "CAUTION"
+
+    # Verify API omits null reason_hinglish / markdown_report when not requested
+    app = create_app()
+    client = TestClient(app)
+    res = client.post(
+        "/api/v1/audit/upload-csv",
+        files={"file": ("near_sl.csv", csv_text.encode("utf-8"), "text/csv")},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert "markdown_report" not in body
+    assert "reason_hinglish" not in body["holdings"][0]

@@ -5,9 +5,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Portfolio-Copilot — Command Center</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='100%25' stop-color='%23064e3b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 2L28 6.5V15c0 7.5-5.2 12.8-12 15-6.8-2.2-12-7.5-12-15V6.5L16 2z' fill='url(%23bg)' stroke='%2334d399' stroke-width='2' stroke-linejoin='round'/%3E%3Crect x='9' y='17' width='3.5' height='6.5' rx='1' fill='%2338bdf8'/%3E%3Crect x='14.25' y='13.5' width='3.5' height='10' rx='1' fill='%2334d399'/%3E%3Crect x='19.5' y='9.5' width='3.5' height='14' rx='1' fill='%23f8fafc'/%3E%3C/svg%3E" />
     <style>
         :root {
             --bg: #0f172a;
+            --surface: #0b1120;
             --card: #1e293b;
             --text: #f8fafc;
             --muted: #94a3b8;
@@ -16,6 +18,29 @@
             --amber: #f59e0b;
             --blue: #3b82f6;
             --border: #334155;
+            --tint-green: rgba(34, 197, 94, 0.12);
+            --tint-red: rgba(239, 68, 68, 0.12);
+            --tint-amber: rgba(245, 158, 11, 0.12);
+            --tint-blue: rgba(59, 130, 246, 0.12);
+            --pill-bg: rgba(148, 163, 184, 0.12);
+        }
+
+        [data-theme="light"] {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #475569;
+            --green: #16a34a;
+            --red: #dc2626;
+            --amber: #d97706;
+            --blue: #2563eb;
+            --border: #cbd5e1;
+            --tint-green: rgba(22, 163, 74, 0.08);
+            --tint-red: rgba(220, 38, 38, 0.08);
+            --tint-amber: rgba(217, 119, 6, 0.09);
+            --tint-blue: rgba(37, 99, 235, 0.08);
+            --pill-bg: rgba(71, 85, 105, 0.08);
         }
 
         * {
@@ -32,7 +57,7 @@
 
         header {
             padding: 16px;
-            background: #0b1120;
+            background: var(--surface);
             border-bottom: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
@@ -42,6 +67,23 @@
         header h1 {
             margin: 0;
             font-size: 1.15rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-toggle {
+            background: var(--card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
         }
 
         .badge {
@@ -65,6 +107,11 @@
         .badge.amber {
             background: var(--amber);
             color: #451a03;
+        }
+
+        .badge.blue {
+            background: var(--blue);
+            color: #ffffff;
         }
 
         main {
@@ -104,7 +151,7 @@
             bottom: 0;
             left: 0;
             right: 0;
-            background: #0b1120;
+            background: var(--surface);
             border-top: 1px solid var(--border);
             display: flex;
             justify-content: space-around;
@@ -161,13 +208,175 @@
             cursor: pointer;
         }
 
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-compact {
+            background: var(--blue);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-xs {
+            padding: 6px 10px;
+            font-size: 0.78rem;
+        }
+
+        .audit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .audit-copy-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .audit-kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .audit-kpi {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .audit-kpi .kpi-val {
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .audit-banner {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--amber);
+            background: var(--tint-amber);
+            margin-bottom: 14px;
+            font-size: 0.85rem;
+        }
+
+        .audit-banner.red {
+            border-left-color: var(--red);
+            background: var(--tint-red);
+        }
+
+        .audit-banner ul {
+            margin: 6px 0 0;
+            padding-left: 18px;
+        }
+
+        .priority-box {
+            background: var(--tint-blue);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--blue);
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+        }
+
+        .audit-section-title {
+            font-size: 0.84rem;
+            font-weight: 700;
+            margin: 0 0 8px;
+            color: var(--text);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin-bottom: 14px;
+        }
+
+        .raw-json-details {
+            margin-top: 12px;
+        }
+
+        .raw-json-details summary {
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--muted);
+            user-select: none;
+        }
+
+        .raw-json-details pre {
+            margin-top: 8px;
+        }
+
+        .freshness-cue {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: var(--pill-bg);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.72rem;
+            font-weight: 600;
+        }
+
+        .schema-hint {
+            margin: 8px 0 12px;
+            font-size: 0.82rem;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        .schema-hint code {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.78rem;
+        }
+
+        .audit-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .empty-state {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 4px 0;
+        }
+
         input[type="file"] {
             color: var(--muted);
             margin-bottom: 10px;
         }
 
         pre {
-            background: #0b1120;
+            background: var(--surface);
             padding: 12px;
             border-radius: 8px;
             overflow-x: auto;
@@ -197,7 +406,7 @@
         .field input[type="number"],
         .field select {
             width: 100%;
-            background: #0b1120;
+            background: var(--surface);
             color: var(--text);
             border: 1px solid var(--border);
             border-radius: 8px;
@@ -221,17 +430,48 @@
         }
 
         .sim-result {
-            margin-top: 12px;
-            padding: 12px;
-            background: #0b1120;
+            margin-top: 16px;
+            padding: 14px 16px;
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.86rem;
+            border-left: 4px solid var(--blue);
+            border-radius: 10px;
+            font-size: 0.88rem;
             display: none;
         }
 
+        .sim-result.tone-green {
+            background: var(--tint-green);
+            border-left-color: var(--green);
+        }
+
+        .sim-result.tone-red {
+            background: var(--tint-red);
+            border-left-color: var(--red);
+        }
+
+        .sim-result.tone-amber {
+            background: var(--tint-amber);
+            border-left-color: var(--amber);
+        }
+
+        .sim-result.tone-blue {
+            background: var(--tint-blue);
+            border-left-color: var(--blue);
+        }
+
         .sim-result p {
-            margin: 6px 0 0;
+            margin: 8px 0 0;
+            line-height: 1.45;
+        }
+
+        .sim-result .sim-key-line {
+            font-size: 0.94rem;
+            font-weight: 500;
+        }
+
+        .sim-result .sim-key-line strong {
+            font-weight: 700;
         }
     </style>
 </head>
@@ -239,7 +479,10 @@
 <body>
     <header>
         <h1>Portfolio-Copilot</h1>
-        <span id="modeBadge" class="badge">PAPER / MONTH-1</span>
+        <div class="header-actions">
+            <button id="themeToggle" class="theme-toggle" type="button" onclick="toggleTheme()" aria-label="Toggle Day/Night theme">☀️ Day</button>
+            <span id="modeBadge" class="badge">PAPER / MONTH-1</span>
+        </div>
     </header>
 
     <main>
@@ -257,6 +500,7 @@
                 <div class="card">
                     <div class="label">Market Regime</div>
                     <div class="val" id="hRegime">—</div>
+                    <div class="freshness-cue" id="hSyncCue">Last EOD Sync: Pending</div>
                 </div>
                 <div class="card">
                     <div class="label">Portfolio Risk</div>
@@ -295,13 +539,29 @@
                 <div class="label">Independent 3rd-Party Portfolio Audit (Stateless CSV)</div>
                 <p class="muted" style="margin-top:4px;">Uploads are processed in-memory only and never modify your
                     personal DB.</p>
+                <div class="schema-hint">
+                    <div><strong>Required columns:</strong> <code>symbol, qty, avg_price</code></div>
+                    <div><strong>Optional columns:</strong> <code>market_price, sector, sl, broker</code></div>
+                </div>
                 <input type="file" id="csvFile" accept=".csv" />
-                <br />
-                <button class="btn" onclick="runAudit()">Run Audit Report</button>
+                <div class="audit-actions">
+                    <button class="btn" type="button" onclick="runAudit()">Run Audit Report</button>
+                    <button class="btn-secondary" type="button" onclick="downloadSampleCsv()">Download Sample CSV</button>
+                </div>
             </div>
             <div class="card" id="auditOutputCard" style="display:none;">
-                <div class="label">Audit Report Output</div>
-                <pre id="auditOutput"></pre>
+                <div class="audit-header">
+                    <div class="label" style="margin:0;">Audit Report</div>
+                    <div class="audit-copy-actions">
+                        <button id="copyJsonBtn" class="btn-secondary btn-xs" type="button" onclick="copyAuditJson(this)">Copy JSON</button>
+                        <button id="copyMdBtn" class="btn-secondary btn-xs" type="button" onclick="copyAuditMarkdown(this)">Copy Summary (Markdown)</button>
+                    </div>
+                </div>
+                <div id="auditVisualReport"></div>
+                <details class="raw-json-details">
+                    <summary>View Raw JSON</summary>
+                    <pre id="auditOutput"></pre>
+                </details>
             </div>
         </section>
 
@@ -443,20 +703,36 @@
     </main>
 
     <nav>
-        <button class="active" onclick="showTab('home', this)">Home</button>
-        <button onclick="showTab('portfolio', this)">Portfolio</button>
-        <button onclick="showTab('opportunities', this)">Locks</button>
-        <button onclick="showTab('audit', this)">Audit</button>
-        <button onclick="showTab('simulator', this)">Simulator</button>
-        <button onclick="showTab('settings', this)">Settings</button>
+        <button class="active" data-tab="home" onclick="showTab('home', this)">Home</button>
+        <button data-tab="portfolio" onclick="showTab('portfolio', this)">Portfolio</button>
+        <button data-tab="opportunities" onclick="showTab('opportunities', this)">Locks</button>
+        <button data-tab="audit" onclick="showTab('audit', this)">Audit</button>
+        <button data-tab="simulator" onclick="showTab('simulator', this)">Simulator</button>
+        <button data-tab="settings" onclick="showTab('settings', this)">Settings</button>
     </nav>
 
     <script>
+        const SETTINGS_META = {
+            total_capital: { label: 'Total Capital', fmt: v => '₹' + Number(v).toLocaleString('en-IN') },
+            max_risk_per_trade_pct: { label: 'Max Risk per Trade', fmt: v => `${v}%` },
+            max_active_stocks: { label: 'Max Active Stocks', fmt: v => `${v}` },
+            min_order_value: { label: 'Min Stock Order Value', fmt: v => '₹' + Number(v).toLocaleString('en-IN') },
+            min_etf_order_value: { label: 'Min ETF Order Value', fmt: v => '₹' + Number(v).toLocaleString('en-IN') },
+            drift_band_pct: { label: 'Drift Band', fmt: v => `${v}%` },
+            inav_max_premium_pct: { label: 'iNAV Max Premium', fmt: v => `${v}%` },
+            max_drawdown_hwm_pct: { label: 'Max Drawdown (HWM)', fmt: v => `${v}%` },
+            max_stock_allocation_pct: { label: 'Max Stock Allocation', fmt: v => `${v}%` },
+            max_sector_allocation_pct: { label: 'Max Sector Allocation', fmt: v => `${v}%` },
+            decision_lock_expiry_sessions: { label: 'Decision Lock Expiry', fmt: v => `${v} session${Number(v) === 1 ? '' : 's'}` },
+            api_port: { label: 'API Port', fmt: v => `${v}` },
+        };
+
         function showTab(name, btn) {
             document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
             document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
             document.getElementById('tab-' + name).classList.add('active');
-            btn.classList.add('active');
+            const targetBtn = btn || document.querySelector(`nav button[data-tab="${name}"]`);
+            if (targetBtn) targetBtn.classList.add('active');
         }
 
         async function loadAll() {
@@ -464,6 +740,7 @@
             document.getElementById('hVal').textContent = '₹' + home.portfolio_value.toLocaleString('en-IN');
             document.getElementById('hCash').textContent = '₹' + home.available_cash.toLocaleString('en-IN');
             document.getElementById('hRegime').textContent = home.market_regime;
+            document.getElementById('hSyncCue').textContent = 'Last EOD Sync: ' + (home.last_eod_sync || 'Pending');
             document.getElementById('hRisk').textContent = home.defensive_mode ? 'DEFENSIVE' : 'Within Limits';
             document.getElementById('hRisk').style.color = home.defensive_mode ? 'var(--red)' : 'var(--green)';
             document.getElementById('hDecision').textContent = home.today_decision;
@@ -478,7 +755,10 @@
                 ? `<table><tr><th>Symbol</th><th>Qty</th><th>Avg</th><th>Class</th></tr>` +
                 hData.holdings.map(h => `<tr><td>${h.symbol}</td><td>${h.qty}</td><td>₹${h.avg_price}</td><td>${h.asset_class}</td></tr>`).join('') +
                 `</table>`
-                : 'No open holdings yet.';
+                : `<div class="empty-state">
+                    <span>No open holdings yet.</span>
+                    <button class="btn-compact" type="button" onclick="showTab('simulator')">Validate a Setup →</button>
+                   </div>`;
 
             const lData = await fetch('/api/v1/actions/locks?status=ACTIVE').then(r => r.json());
             const lb = document.getElementById('locksBody');
@@ -486,11 +766,235 @@
                 ? `<table><tr><th>Action</th><th>Entry</th><th>Max Qty</th><th>SL</th></tr>` +
                 lData.locks.map(l => `<tr><td>${l.action}</td><td>₹${l.entry_low}–₹${l.entry_high}</td><td>${l.max_qty}</td><td>₹${l.hard_sl}</td></tr>`).join('') +
                 `</table>`
-                : 'No active Decision Locks. Wait for next EOD sync.';
+                : `<div class="empty-state">
+                    <span>No active Decision Locks. Next scheduled EOD sync window: <strong>3:45 PM IST</strong>.</span>
+                   </div>`;
 
             const s = await fetch('/api/v1/settings').then(r => r.json());
             document.getElementById('settingsBody').innerHTML =
-                `<table>` + Object.entries(s).map(([k, v]) => `<tr><td>${k}</td><td><strong>${v}</strong></td></tr>`).join('') + `</table>`;
+                `<table>` + Object.entries(s).map(([k, v]) => {
+                    const meta = SETTINGS_META[k];
+                    const label = meta ? meta.label : k.replace(/_/g, ' ');
+                    const formatted = meta ? meta.fmt(v) : v;
+                    return `<tr><td>${label}</td><td><strong>${formatted}</strong></td></tr>`;
+                }).join('') + `</table>`;
+        }
+
+        function downloadSampleCsv() {
+            const sample = [
+                'symbol,qty,avg_price,market_price,sector,sl,broker',
+                'RELIANCE,5,2850,2920,Energy,2750,Zerodha',
+                'TCS,3,3900,4010,IT,3780,Groww',
+                'NIFTYBEES,20,245,252,ETF,235,Zerodha',
+                'HDFCBANK,6,1620,1650,Banking,1560,AngelOne'
+            ].join('\n');
+            const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'sample_portfolio_audit.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        let lastAuditReport = null;
+
+        function escHtml(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function auditBadgeTone(val) {
+            if (val === 'SL_BREACHED' || val === 'EXIT' || val === 'HIGH_RISK' || val === 'UNPROTECTED_LOSS') return 'red';
+            if (val === 'HEALTHY' || val === 'NONE') return 'green';
+            if (val === 'HOLD') return 'blue';
+            return 'amber';
+        }
+
+        function auditFlagRank(flag) {
+            if (flag === 'SL_BREACHED') return 0;
+            if (flag === 'NEAR_SL') return 1;
+            if (flag && flag !== 'NONE') return 2;
+            return 3;
+        }
+
+        function formatInr(num) {
+            return '₹' + Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function renderAuditReport(data) {
+            const s = data.executive_summary;
+            const pnlColor = s.unrealized_pnl_inr >= 0 ? 'var(--green)' : 'var(--red)';
+            const pnlSign = s.unrealized_pnl_inr >= 0 ? '+' : '';
+            const riskTone = auditBadgeTone(s.overall_risk_status);
+
+            let html = `
+                <div class="audit-kpis">
+                    <div class="audit-kpi">
+                        <div class="label">Total Value</div>
+                        <div class="kpi-val">${formatInr(s.total_value_inr)}</div>
+                    </div>
+                    <div class="audit-kpi">
+                        <div class="label">Total Cost</div>
+                        <div class="kpi-val">${formatInr(s.total_cost_inr)}</div>
+                    </div>
+                    <div class="audit-kpi">
+                        <div class="label">Unrealized P&amp;L</div>
+                        <div class="kpi-val" style="color:${pnlColor};">${pnlSign}${formatInr(s.unrealized_pnl_inr)} (${pnlSign}${Number(s.unrealized_pnl_pct).toFixed(2)}%)</div>
+                    </div>
+                    <div class="audit-kpi">
+                        <div class="label">Overall Risk</div>
+                        <div class="kpi-val"><span class="badge ${riskTone}">${escHtml(s.overall_risk_status)}</span></div>
+                    </div>
+                    <div class="audit-kpi">
+                        <div class="label">Stock / ETF / Cash</div>
+                        <div class="kpi-val">${Number(s.stock_pct).toFixed(1)}% / ${Number(s.etf_pct).toFixed(1)}% / ${Number(s.cash_pct).toFixed(1)}%</div>
+                    </div>
+                </div>
+            `;
+
+            if (s.concentration_flags && s.concentration_flags.length) {
+                const bannerTone = (s.overall_risk_status === 'HIGH_RISK' || s.concentration_flags.length >= 2) ? 'red' : '';
+                html += `
+                    <div class="audit-banner ${bannerTone}">
+                        <strong>Concentration Warnings</strong>
+                        <ul>${s.concentration_flags.map(f => `<li>${escHtml(f)}</li>`).join('')}</ul>
+                    </div>
+                `;
+            }
+
+            html += `<div class="priority-box"><div class="audit-section-title">Priority Action Plan</div>`;
+            if (data.priority_action_plan && data.priority_action_plan.length) {
+                html += `
+                    <div class="table-wrap" style="margin-bottom:0;">
+                        <table>
+                            <tr><th>#</th><th>Symbol</th><th>Action</th><th>Qty</th><th>Est. Value</th><th>Rationale</th></tr>
+                            ${data.priority_action_plan.map(step => `
+                                <tr>
+                                    <td>${step.priority}</td>
+                                    <td><strong>${escHtml(step.symbol)}</strong></td>
+                                    <td><span class="badge ${auditBadgeTone(step.action)}">${escHtml(step.action)}</span></td>
+                                    <td>${step.suggested_qty}</td>
+                                    <td>${formatInr(step.estimated_value_inr)}</td>
+                                    <td>${escHtml(step.rationale)}</td>
+                                </tr>
+                            `).join('')}
+                        </table>
+                    </div>
+                `;
+            } else {
+                html += `<div class="muted">No priority actions required.</div>`;
+            }
+            html += `</div>`;
+
+            const sortedHoldings = [...(data.holdings || [])].sort((a, b) => {
+                const diff = auditFlagRank(a.risk_flag) - auditFlagRank(b.risk_flag);
+                return diff !== 0 ? diff : b.weight_pct - a.weight_pct;
+            });
+
+            html += `
+                <div class="audit-section-title">Holdings Audit</div>
+                <div class="table-wrap">
+                    <table>
+                        <tr>
+                            <th>Symbol</th>
+                            <th>Class</th>
+                            <th>Qty</th>
+                            <th>Avg</th>
+                            <th>CMP</th>
+                            <th>P&amp;L %</th>
+                            <th>Weight</th>
+                            <th>Risk Flag</th>
+                            <th>Action</th>
+                            <th>Reason</th>
+                        </tr>
+                        ${sortedHoldings.map(h => {
+                            const hPnlColor = h.pnl_pct >= 0 ? 'var(--green)' : 'var(--red)';
+                            const hPnlSign = h.pnl_pct >= 0 ? '+' : '';
+                            return `
+                                <tr>
+                                    <td><strong>${escHtml(h.symbol)}</strong></td>
+                                    <td>${escHtml(h.asset_class)}</td>
+                                    <td>${h.qty}</td>
+                                    <td>₹${Number(h.avg_cost).toFixed(2)}</td>
+                                    <td>${h.market_price !== null && h.market_price !== undefined ? '₹' + Number(h.market_price).toFixed(2) : 'N/A'}</td>
+                                    <td style="color:${hPnlColor};font-weight:600;">${hPnlSign}${Number(h.pnl_pct).toFixed(2)}%</td>
+                                    <td>${Number(h.weight_pct).toFixed(1)}%</td>
+                                    <td><span class="badge ${auditBadgeTone(h.risk_flag)}">${escHtml(h.risk_flag)}</span></td>
+                                    <td><span class="badge ${auditBadgeTone(h.recommended_action)}">${escHtml(h.recommended_action)}</span></td>
+                                    <td>${escHtml(h.reason)}</td>
+                                </tr>
+                            `;
+                        }).join('')}
+                    </table>
+                </div>
+            `;
+
+            document.getElementById('auditVisualReport').innerHTML = html;
+        }
+
+        function buildAuditMarkdown(data) {
+            if (data.markdown_report) return data.markdown_report;
+            const s = data.executive_summary;
+            const lines = [
+                '# Independent Portfolio Audit Report',
+                '',
+                '## Executive Summary',
+                `- **Total Portfolio Value:** ${formatInr(s.total_value_inr)}`,
+                `- **Total Cost Basis:** ${formatInr(s.total_cost_inr)}`,
+                `- **Unrealized P&L:** ${formatInr(s.unrealized_pnl_inr)} (${s.unrealized_pnl_pct >= 0 ? '+' : ''}${Number(s.unrealized_pnl_pct).toFixed(2)}%)`,
+                `- **Allocation (Stock / ETF / Cash):** ${Number(s.stock_pct).toFixed(1)}% / ${Number(s.etf_pct).toFixed(1)}% / ${Number(s.cash_pct).toFixed(1)}%`,
+                `- **Overall Risk Status:** \`${s.overall_risk_status}\``,
+                `- **Concentration Flags:** ${s.concentration_flags && s.concentration_flags.length ? s.concentration_flags.join('; ') : 'None'}`,
+                '',
+                '## Per-Holding Audit',
+                '| Symbol | Qty | Avg Cost | Market Price | P&L % | Weight % | Risk Flag | Action |',
+                '|---|---:|---:|---:|---:|---:|---|---|',
+            ];
+            for (const h of data.holdings || []) {
+                const mp = h.market_price !== null && h.market_price !== undefined ? formatInr(h.market_price) : 'N/A';
+                const sign = h.pnl_pct >= 0 ? '+' : '';
+                lines.push(`| ${h.symbol} | ${h.qty} | ${formatInr(h.avg_cost)} | ${mp} | ${sign}${Number(h.pnl_pct).toFixed(2)}% | ${Number(h.weight_pct).toFixed(1)}% | ${h.risk_flag} | ${h.recommended_action} |`);
+            }
+            if (data.priority_action_plan && data.priority_action_plan.length) {
+                lines.push('', '## Priority Action Plan');
+                for (const step of data.priority_action_plan) {
+                    lines.push(`${step.priority}. **${step.action} ${step.symbol}** (Qty: ${step.suggested_qty}, Est. ${formatInr(step.estimated_value_inr)}) — ${step.rationale}`);
+                }
+            }
+            return lines.join('\n');
+        }
+
+        async function copyTextWithFeedback(text, btn, defaultLabel) {
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+            }
+            btn.textContent = 'Copied!';
+            setTimeout(() => {
+                btn.textContent = defaultLabel;
+            }, 1800);
+        }
+
+        function copyAuditJson(btn) {
+            if (!lastAuditReport) return;
+            copyTextWithFeedback(JSON.stringify(lastAuditReport, null, 2), btn, 'Copy JSON');
+        }
+
+        function copyAuditMarkdown(btn) {
+            if (!lastAuditReport) return;
+            copyTextWithFeedback(buildAuditMarkdown(lastAuditReport), btn, 'Copy Summary (Markdown)');
         }
 
         async function runAudit() {
@@ -502,6 +1006,14 @@
             const data = await res.json();
             document.getElementById('auditOutputCard').style.display = 'block';
             document.getElementById('auditOutput').textContent = JSON.stringify(data, null, 2);
+            if (!res.ok) {
+                lastAuditReport = null;
+                document.getElementById('auditVisualReport').innerHTML =
+                    `<div class="audit-banner red"><strong>Audit Error:</strong> ${escHtml(data.detail || 'Failed to audit CSV.')}</div>`;
+                return;
+            }
+            lastAuditReport = data;
+            renderAuditReport(data);
         }
 
         function numOrNull(id) {
@@ -511,7 +1023,8 @@
 
         function verdictBadgeClass(verdict) {
             if (verdict === 'TRADE VALIDATED' || verdict === 'FOLLOWED') return 'green';
-            if (verdict === 'WAIT' || verdict === 'REVISE ENTRY' || verdict === 'REVISE STOP-LOSS' || verdict === 'TRAIL_SL' || verdict === 'PARTIAL_BOOK_AND_TRAIL' || verdict === 'HOLD') return 'amber';
+            if (verdict === 'HOLD') return 'blue';
+            if (verdict === 'WAIT' || verdict === 'REVISE ENTRY' || verdict === 'REVISE STOP-LOSS' || verdict === 'TRAIL_SL' || verdict === 'PARTIAL_BOOK_AND_TRAIL' || verdict === 'EXIT_TARGET') return 'amber';
             return 'red';
         }
 
@@ -540,12 +1053,14 @@
             });
             const data = await res.json();
             const box = document.getElementById('simValidateResult');
+            const tone = verdictBadgeClass(data.verdict);
+            box.className = `sim-result tone-${tone}`;
             box.style.display = 'block';
             box.innerHTML = `
-                <div><span class="badge ${verdictBadgeClass(data.verdict)}">${data.verdict}</span>
+                <div><span class="badge ${tone}">${data.verdict}</span>
                 <span class="muted" style="margin-left:8px;">Qty: <strong>${data.suggested_qty}</strong> | Max Risk: <strong>₹${data.max_risk_inr}</strong> | SL%: <strong>${data.sl_pct_of_entry}%</strong> | RR: <strong>1:${data.rr_ratio}</strong></span></div>
                 <p><strong>Kya ho raha hai:</strong> ${data.kya_ho_raha_hai}</p>
-                <p><strong>Abhi kya karein:</strong> ${data.abhi_kya_karein}</p>
+                <p class="sim-key-line"><strong>Abhi kya karein:</strong> ${data.abhi_kya_karein}</p>
                 <p><strong>Next trigger:</strong> ${data.next_trigger}</p>
                 <p><strong>Invalidation:</strong> ${data.invalidation}</p>
             `;
@@ -573,12 +1088,14 @@
             });
             const data = await res.json();
             const box = document.getElementById('simActiveResult');
+            const tone = verdictBadgeClass(data.status);
+            box.className = `sim-result tone-${tone}`;
             box.style.display = 'block';
             box.innerHTML = `
-                <div><span class="badge ${verdictBadgeClass(data.status)}">${data.status}</span>
+                <div><span class="badge ${tone}">${data.status}</span>
                 <span class="muted" style="margin-left:8px;">Current R: <strong>${data.current_r}R</strong> | Trail SL: <strong>₹${data.suggested_trailing_sl}</strong> | Next: <strong>${data.next_milestone}</strong></span></div>
-                <p><strong>Abhi kya karein:</strong> ${data.abhi_kya_karein}</p>
-                <p><strong>Exit kab lein:</strong> ${data.exit_kab_lein}</p>
+                <p class="sim-key-line"><strong>Abhi kya karein:</strong> ${data.abhi_kya_karein}</p>
+                <p class="sim-key-line"><strong>Exit kab lein:</strong> ${data.exit_kab_lein}</p>
             `;
         }
 
@@ -604,14 +1121,37 @@
             });
             const data = await res.json();
             const box = document.getElementById('simRecapResult');
+            const tone = verdictBadgeClass(data.rule_status);
+            box.className = `sim-result tone-${tone}`;
             box.style.display = 'block';
             box.innerHTML = `
-                <div><span class="badge ${verdictBadgeClass(data.rule_status)}">${data.rule_status}</span>
+                <div><span class="badge ${tone}">${data.rule_status}</span>
                 <span class="muted" style="margin-left:8px;">Actual R: <strong>${data.actual_r}R</strong> | P&amp;L/unit: <strong>₹${data.realized_pnl_per_unit}</strong> | Net P&amp;L: <strong>₹${data.realized_pnl_total}</strong></span></div>
-                <p><strong>Coaching Note:</strong> ${data.coaching_note}</p>
+                <p class="sim-key-line"><strong>Coaching Note:</strong> ${data.coaching_note}</p>
             `;
         }
 
+        function applyTheme(theme) {
+            const isLight = theme === 'light';
+            if (isLight) {
+                document.documentElement.setAttribute('data-theme', 'light');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+            }
+            const btn = document.getElementById('themeToggle');
+            if (btn) {
+                btn.textContent = isLight ? '🌙 Night' : '☀️ Day';
+            }
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+            const next = current === 'light' ? 'dark' : 'light';
+            localStorage.setItem('pc_theme', next);
+            applyTheme(next);
+        }
+
+        applyTheme(localStorage.getItem('pc_theme') || 'dark');
         loadAll().catch(console.error);
     </script>
 </body>
