@@ -361,6 +361,44 @@ def run_stateless_portfolio_audit(
             action = "HOLD"
             reason = f"ETF trades at {inav_premium_pct:.2f}% premium to iNAV (above {inav_max_premium_pct:.1f}%); avoid adding."
             reason_hi = f"ETF iNAV se {inav_premium_pct:.2f}% mehenga hai; naya add na karein."
+        else:
+            near_sl_by_stop = (
+                row.sl is not None
+                and market_price > row.sl
+                and ((market_price - row.sl) / row.sl) * 100.0 <= 5.0
+            )
+            near_sl_by_drawdown = -20.0 <= pnl_pct <= -15.0
+            if near_sl_by_stop or near_sl_by_drawdown:
+                risk_flag = "NEAR_SL"
+                action = "HOLD"
+                if near_sl_by_stop and near_sl_by_drawdown:
+                    reason = (
+                        f"Market price (₹{market_price:,.2f}) is within 5% of stop-loss (₹{row.sl:,.2f}) "
+                        f"and down {abs(pnl_pct):.2f}% from avg cost; hold with tight watch."
+                    )
+                    reason_hi = (
+                        f"Market price (₹{market_price:,.2f}) stop-loss (₹{row.sl:,.2f}) ke 5% ke andar hai "
+                        f"aur {abs(pnl_pct):.2f}% neeche hai; dhyan se hold karein."
+                    )
+                elif near_sl_by_stop and row.sl is not None:
+                    dist_pct = ((market_price - row.sl) / row.sl) * 100.0
+                    reason = (
+                        f"Market price (₹{market_price:,.2f}) is only {dist_pct:.2f}% above "
+                        f"stop-loss (₹{row.sl:,.2f}); hold with tight watch."
+                    )
+                    reason_hi = (
+                        f"Market price (₹{market_price:,.2f}) stop-loss (₹{row.sl:,.2f}) se sirf "
+                        f"{dist_pct:.2f}% upar hai; dhyan se hold karein."
+                    )
+                else:
+                    reason = (
+                        f"Holding is down {abs(pnl_pct):.2f}% from avg cost (15%–20% drawdown zone); "
+                        "hold with tight watch near SL."
+                    )
+                    reason_hi = (
+                        f"Holding avg cost se {abs(pnl_pct):.2f}% neeche hai; "
+                        "SL ke paas dhyan se hold karein."
+                    )
 
         audit_items.append(
             HoldingAuditItem(
